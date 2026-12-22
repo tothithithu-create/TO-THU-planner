@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng quản lý công việc của TO_THU</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              bg: '#FAF6F0',
+              card: '#FFFFFF',
+              soft: '#F4EDE3',
+              border: '#E6DCCD',
+            },
+            wood: {
+              light: '#B08968',
+              main: '#8B5E3C',
+              dark: '#5C3D2E',
+              deep: '#432C20',
+            },
+            moss: {
+              light: '#EBF2EA',
+              main: '#5A7D56',
+              dark: '#436040',
+            },
+            terra: {
+              light: '#FCECE8',
+              main: '#C05D45',
+              dark: '#9E4530',
+            }
+          },
+          boxShadow: {
+            'card': '0 2px 14px rgba(92, 61, 46, 0.06)',
+            'soft': '0 6px 24px -4px rgba(92, 61, 46, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #5C3D2E;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EDE3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5C5B2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B5E3C;
+    }
+    /* Touch-friendly large checkbox */
+    .custom-checkbox {
+      appearance: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid #8B5E3C;
+      border-radius: 0.5rem;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease-in-out;
+    }
+    .custom-checkbox::before {
+      content: "";
+      width: 0.8rem;
+      height: 0.8rem;
+      transform: scale(0);
+      transition: 120ms transform ease-in-out;
+      box-shadow: inset 1em 1em #FFFFFF;
+      transform-origin: center;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .custom-checkbox:checked {
+      background-color: #5A7D56;
+      border-color: #5A7D56;
+    }
+    .custom-checkbox:checked::before {
+      transform: scale(1);
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-14 text-[15px] sm:text-base">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-wood-dark text-white text-sm font-medium shadow-soft flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-moss-light"></i>
+    <span id="toast-msg">Đã lưu thành công</span>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 bg-cream-bg/95 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+    <div class="w-11 h-11 border-4 border-cream-border border-t-wood-main rounded-full animate-spin"></div>
+    <p class="text-wood-dark font-semibold text-base">Đang đồng bộ dữ liệu của TO_THU...</p>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-cream-bg/95 backdrop-blur-md border-b border-cream-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-wood-main text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="stethoscope" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-wood-dark leading-tight">Bảng quản lý công việc của TO_THU</h1>
+          <div class="text-xs sm:text-sm text-wood-light flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+            <span>Bác sĩ chuyên ngành Nhi khoa</span>
+            <span class="hidden sm:inline">•</span>
+            <span id="sync-status" class="inline-flex items-center gap-1.5 text-moss-main font-semibold">
+              <span class="w-2 h-2 rounded-full bg-moss-main"></span> Đang đồng bộ
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2.5">
+        <div class="px-3.5 py-2 rounded-xl bg-cream-soft border border-cream-border text-wood-dark text-sm font-semibold tabular-nums flex items-center gap-2">
+          <i data-lucide="clock" class="w-4 h-4 text-wood-main"></i>
+          <span id="live-clock">--/--/---- - --:--</span>
+        </div>
+        <button onclick="openModal('todoModal')" class="px-4 py-2.5 rounded-xl bg-wood-main hover:bg-wood-dark active:scale-95 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Thêm việc</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-3" aria-label="Điều hướng chính">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-cream-soft border border-cream-border">
+        <button onclick="switchMainTab('overview')" data-maintab="overview" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-wood-dark shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Tổng quan</span>
+        </button>
+        <button onclick="switchMainTab('todo')" data-maintab="todo" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-wood-light hover:text-wood-dark">
+          <i data-lucide="list-todo" class="w-4 h-4"></i>
+          <span>Việc cần làm</span>
+        </button>
+        <button onclick="switchMainTab('work')" data-maintab="work" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-wood-light hover:text-wood-dark">
+          <i data-lucide="briefcase-medical" class="w-4 h-4"></i>
+          <span>Chuyên môn</span>
+        </button>
+        <button onclick="switchMainTab('finance')" data-maintab="finance" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-wood-light hover:text-wood-dark">
+          <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+          <span>Thu chi</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-7 sm:space-y-8">
+
+    <!-- 1. TỔNG QUAN (DASHBOARD) -->
+    <section id="tab-overview" class="main-tab-panel animate-fade" aria-labelledby="overview-heading">
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 id="overview-heading" class="text-lg sm:text-xl font-bold text-wood-dark flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 text-wood-main"></i>
+          Tổng quan hôm nay
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Card 1: Số việc hôm nay -->
+        <div class="bg-cream-card rounded-3xl p-5 border border-cream-border shadow-card flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-wood-light">Số việc hôm nay</p>
+              <div class="flex items-baseline gap-2 mt-1.5">
+                <span id="stat-today-done" class="text-3xl sm:text-4xl font-bold text-wood-dark tabular-nums">0</span>
+                <span id="stat-today-total" class="text-sm font-semibold text-wood-light">/ 0 việc</span>
+              </div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-moss-light text-moss-main flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-6 h-6"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-semibold text-wood-light mb-1.5">
+              <span>Tiến độ hoàn thành</span>
+              <span id="stat-today-percent" class="text-moss-dark">0%</span>
+            </div>
+            <div class="w-full h-3 bg-cream-soft rounded-full overflow-hidden">
+              <div id="stat-today-bar" class="h-full bg-moss-main rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Thu chi tháng này -->
+        <div class="bg-cream-card rounded-3xl p-5 border border-cream-border shadow-card flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-wood-light">Số dư tháng <span id="stat-month-label">--/--</span></p>
+              <p id="stat-balance" class="text-2xl sm:text-3xl font-bold text-wood-dark mt-1.5 tabular-nums">0 đ</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-cream-soft text-wood-main flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-6 h-6"></i>
+            </div>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-cream-border/70">
+            <div>
+              <p class="text-xs text-wood-light">Tổng thu</p>
+              <p id="stat-income" class="text-sm sm:text-base font-bold text-moss-main tabular-nums">0 đ</p>
+            </div>
+            <div>
+              <p class="text-xs text-wood-light">Tổng chi</p>
+              <p id="stat-expense" class="text-sm sm:text-base font-bold text-terra-main tabular-nums">0 đ</p>
+            </div>
+          </div>
+          <div class="mt-2.5">
+            <div class="w-full h-2 bg-cream-soft rounded-full overflow-hidden">
+              <div id="stat-budget-mini-bar" class="h-full bg-wood-main rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="stat-budget-note" class="text-xs text-wood-light mt-1">Ngân sách: chưa thiết lập</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Việc ưu tiên nhất -->
+        <div class="bg-gradient-to-br from-wood-main to-wood-dark text-white rounded-3xl p-5 shadow-soft flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-cream-bg text-xs font-semibold">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300 text-amber-300"></i>
+                Việc ưu tiên nhất
+              </span>
+              <span id="priority-card-badge" class="text-xs text-cream-soft"></span>
+            </div>
+            <h3 id="priority-card-title" class="text-lg font-bold mt-3 leading-snug line-clamp-2">Không có việc ưu tiên cao chưa xong</h3>
+            <p id="priority-card-note" class="text-sm text-cream-soft/90 mt-1 line-clamp-2"></p>
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <span id="priority-card-due" class="text-xs text-cream-soft flex items-center gap-1"></span>
+            <button id="priority-done-btn" onclick="completePriorityTask()" class="hidden px-3.5 py-2 rounded-xl bg-white text-wood-dark hover:bg-cream-soft text-xs font-bold transition shadow-sm active:scale-95">
+              Đánh dấu xong
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VIỆC CẦN LÀM (TO-DO) -->
+    <section id="tab-todo" class="main-tab-panel hidden animate-fade bg-cream-card rounded-3xl p-4 sm:p-6 border border-cream-border shadow-card" aria-labelledby="todo-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="todo-heading" class="text-lg sm:text-xl font-bold text-wood-dark flex items-center gap-2">
+            <i data-lucide="list-todo" class="w-5 h-5 text-wood-main"></i>
+            Việc cần làm
+          </h2>
+          <p class="text-sm text-wood-light mt-0.5">Chia theo 3 nhóm: Trong ngày, Sắp tới và Ý tưởng</p>
+        </div>
+        <button onclick="openModal('todoModal')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-wood-main hover:bg-wood-dark text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Thêm việc cần làm
+        </button>
+      </div>
+
+      <!-- Mobile/Tablet Tabs (Hidden on lg+ where 3 columns show) -->
+      <div class="flex lg:hidden p-1.5 rounded-2xl bg-cream-soft border border-cream-border mb-4 gap-1">
+        <button onclick="switchTodoTab('today')" data-tab="today" class="todo-tab-btn flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-white text-wood-dark shadow-sm">
+          Trong ngày (<span id="count-tab-today">0</span>)
+        </button>
+        <button onclick="switchTodoTab('upcoming')" data-tab="upcoming" class="todo-tab-btn flex-1 py-2.5 rounded-xl text-sm font-medium transition text-wood-light">
+          Sắp tới (<span id="count-tab-upcoming">0</span>)
+        </button>
+        <button onclick="switchTodoTab('idea')" data-tab="idea" class="todo-tab-btn flex-1 py-2.5 rounded-xl text-sm font-medium transition text-wood-light">
+          Ý tưởng (<span id="count-tab-idea">0</span>)
+        </button>
+      </div>
+
+      <!-- 3 Columns Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Column: Trong ngày -->
+        <div id="col-today" class="todo-col bg-cream-bg rounded-2xl p-4 border border-cream-border flex flex-col">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="font-bold text-wood-dark flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-wood-main"></span>
+              Trong ngày
+            </h3>
+            <span id="count-col-today" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-soft text-wood-dark border border-cream-border">0</span>
+          </div>
+          <div id="list-today" class="space-y-3 flex-1"></div>
+          <button onclick="openModal('todoModal', null, 'today')" class="mt-3.5 w-full py-2.5 rounded-xl border border-dashed border-wood-light/70 text-wood-main hover:bg-cream-soft text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm vào Trong ngày
+          </button>
+        </div>
+
+        <!-- Column: Sắp tới -->
+        <div id="col-upcoming" class="todo-col hidden lg:flex bg-cream-bg rounded-2xl p-4 border border-cream-border flex-col">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="font-bold text-wood-dark flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-terra-main"></span>
+              Sắp tới
+            </h3>
+            <span id="count-col-upcoming" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-soft text-wood-dark border border-cream-border">0</span>
+          </div>
+          <div id="list-upcoming" class="space-y-3 flex-1"></div>
+          <button onclick="openModal('todoModal', null, 'upcoming')" class="mt-3.5 w-full py-2.5 rounded-xl border border-dashed border-wood-light/70 text-wood-main hover:bg-cream-soft text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm vào Sắp tới
+          </button>
+        </div>
+
+        <!-- Column: Ý tưởng -->
+        <div id="col-idea" class="todo-col hidden lg:flex bg-cream-bg rounded-2xl p-4 border border-cream-border flex-col">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="font-bold text-wood-dark flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-moss-main"></span>
+              Ý tưởng
+            </h3>
+            <span id="count-col-idea" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-soft text-wood-dark border border-cream-border">0</span>
+          </div>
+          <div id="list-idea" class="space-y-3 flex-1"></div>
+          <button onclick="openModal('todoModal', null, 'idea')" class="mt-3.5 w-full py-2.5 rounded-xl border border-dashed border-wood-light/70 text-wood-main hover:bg-cream-soft text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm ý tưởng mới
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CÔNG VIỆC (ĐẦU VIỆC CHUYÊN MÔN) -->
+    <section id="tab-work" class="main-tab-panel hidden animate-fade bg-cream-card rounded-3xl p-4 sm:p-6 border border-cream-border shadow-card" aria-labelledby="work-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 id="work-heading" class="text-lg sm:text-xl font-bold text-wood-dark flex items-center gap-2">
+            <i data-lucide="briefcase-medical" class="w-5 h-5 text-wood-main"></i>
+            Công việc & Đầu việc chuyên môn
+          </h2>
+          <p class="text-sm text-wood-light mt-0.5">Quản lý đi buồng, làm bệnh án, trực cấp cứu, hội chẩn, học lâm sàng</p>
+        </div>
+        <button onclick="openModal('workModal')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-wood-main hover:bg-wood-dark text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Thêm đầu việc
+        </button>
+      </div>
+
+      <!-- Filter Tags -->
+      <div class="flex flex-wrap gap-2 mb-4" id="work-filter-bar">
+        <button onclick="setWorkFilter('Tất cả')" data-filter="Tất cả" class="work-filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-wood-main text-white transition">Tất cả</button>
+        <button onclick="setWorkFilter('Trực/Lâm sàng')" data-filter="Trực/Lâm sàng" class="work-filter-btn px-4 py-2 rounded-full text-sm font-medium bg-cream-soft text-wood-dark hover:bg-cream-border transition">Trực/Lâm sàng</button>
+        <button onclick="setWorkFilter('Hành chính')" data-filter="Hành chính" class="work-filter-btn px-4 py-2 rounded-full text-sm font-medium bg-cream-soft text-wood-dark hover:bg-cream-border transition">Hành chính</button>
+        <button onclick="setWorkFilter('Hội chẩn')" data-filter="Hội chẩn" class="work-filter-btn px-4 py-2 rounded-full text-sm font-medium bg-cream-soft text-wood-dark hover:bg-cream-border transition">Hội chẩn</button>
+        <button onclick="setWorkFilter('Học tập')" data-filter="Học tập" class="work-filter-btn px-4 py-2 rounded-full text-sm font-medium bg-cream-soft text-wood-dark hover:bg-cream-border transition">Học tập</button>
+      </div>
+
+      <div id="work-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 4. THU CHI & NGÂN SÁCH THÁNG -->
+    <section id="tab-finance" class="main-tab-panel hidden animate-fade bg-cream-card rounded-3xl p-4 sm:p-6 border border-cream-border shadow-card" aria-labelledby="finance-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="finance-heading" class="text-lg sm:text-xl font-bold text-wood-dark flex items-center gap-2">
+            <i data-lucide="piggy-bank" class="w-5 h-5 text-wood-main"></i>
+            Thu chi & Ngân sách tháng
+          </h2>
+          <p class="text-sm text-wood-light mt-0.5">Tự thêm/xóa danh mục Thu/Chi và theo dõi hạn mức chi tiêu</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openModal('categoryModal')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark text-sm font-semibold transition flex items-center justify-center gap-1.5 border border-cream-border">
+            <i data-lucide="tags" class="w-4 h-4"></i> Danh mục
+          </button>
+          <button onclick="openModal('budgetModal')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark text-sm font-semibold transition flex items-center justify-center gap-1.5 border border-cream-border">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Ngân sách
+          </button>
+          <button onclick="openModal('txModal')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-wood-main hover:bg-wood-dark text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Ghi giao dịch
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget Progress Bar -->
+      <div class="bg-cream-bg rounded-2xl p-4 sm:p-5 border border-cream-border mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-sm font-bold text-wood-dark">Ngân sách chi tiêu tháng <span id="fin-month-label">--/--</span></span>
+            <p class="text-xs sm:text-sm text-wood-light mt-0.5">Đã chi <strong id="fin-spent-text" class="text-wood-dark">0 đ</strong> / <strong id="fin-budget-text" class="text-wood-dark">0 đ</strong></p>
+          </div>
+          <span id="fin-budget-percent" class="text-xl font-bold text-wood-dark tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-cream-soft border border-cream-border/60 rounded-full overflow-hidden">
+          <div id="fin-budget-bar" class="h-full bg-moss-main rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="fin-budget-warning" class="text-xs sm:text-sm mt-2 font-medium text-wood-light"></p>
+      </div>
+
+      <!-- Transaction Filters -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div class="inline-flex p-1 rounded-xl bg-cream-soft border border-cream-border gap-1 w-full sm:w-auto">
+          <button onclick="setTxFilter('all')" data-txfilter="all" class="tx-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-white text-wood-dark shadow-sm transition">Tất cả</button>
+          <button onclick="setTxFilter('income')" data-txfilter="income" class="tx-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-wood-light transition">Thu</button>
+          <button onclick="setTxFilter('expense')" data-txfilter="expense" class="tx-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-wood-light transition">Chi</button>
+        </div>
+        <span id="tx-count-label" class="text-sm text-wood-light font-medium">0 giao dịch</span>
+      </div>
+
+      <!-- Transaction List -->
+      <div id="tx-list" class="divide-y divide-cream-border border border-cream-border rounded-2xl bg-white overflow-hidden"></div>
+    </section>
+
+    <!-- 5. LỊCH THÁNG -->
+    <section aria-labelledby="calendar-heading" class="bg-cream-card rounded-3xl p-4 sm:p-6 border border-cream-border shadow-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="calendar-heading" class="text-lg sm:text-xl font-bold text-wood-dark flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-wood-main"></i>
+            Lịch tháng
+          </h2>
+          <p class="text-sm text-wood-light mt-0.5">Bấm vào từng ngày để xem chi tiết hoặc thêm việc nhanh</p>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <button onclick="changeCalMonth(-1)" class="p-2.5 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark border border-cream-border transition" aria-label="Tháng trước">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <span id="cal-month-title" class="min-w-[140px] text-center font-bold text-wood-dark text-base">Tháng --/----</span>
+          <button onclick="changeCalMonth(1)" class="p-2.5 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark border border-cream-border transition" aria-label="Tháng sau">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendar Days Header -->
+      <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-2">
+        <div class="text-xs sm:text-sm font-bold text-wood-light py-1">T2</div>
+        <div class="text-xs sm:text-sm font-bold text-wood-light py-1">T3</div>
+        <div class="text-xs sm:text-sm font-bold text-wood-light py-1">T4</div>
+        <div class="text-xs sm:text-sm font-bold text-wood-light py-1">T5</div>
+        <div class="text-xs sm:text-sm font-bold text-wood-light py-1">T6</div>
+        <div class="text-xs sm:text-sm font-bold text-wood-main py-1">T7</div>
+        <div class="text-xs sm:text-sm font-bold text-terra-main py-1">CN</div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div id="cal-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-cream-border text-xs sm:text-sm text-wood-light">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-wood-main"></span> Việc cần làm</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-moss-main"></span> Đầu việc chuyên môn</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-terra-main"></span> Thu / Chi</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 mt-9 text-center text-xs sm:text-sm text-wood-light">
+    Bảng quản lý công việc cá nhân của TO_THU • Tối ưu cho Điện thoại, iPad & Máy tính
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal: Việc cần làm (To-do) -->
+  <div id="todoModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl max-h-[92vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="todoModalTitle" class="text-lg font-bold text-wood-dark">Thêm việc cần làm</h3>
+        <button onclick="closeModal('todoModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="todoForm" onsubmit="saveTodo(event)" class="space-y-4">
+        <input type="hidden" id="todo-id" />
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Nội dung công việc *</label>
+          <input type="text" id="todo-title" required placeholder="VD: Khám lại bé phòng 302..." class="w-full px-4 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-base" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Nhóm</label>
+            <select id="todo-section" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base">
+              <option value="today">Trong ngày</option>
+              <option value="upcoming">Sắp tới</option>
+              <option value="idea">Ý tưởng</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Mức ưu tiên</label>
+            <select id="todo-priority" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base">
+              <option value="high">Cao</option>
+              <option value="medium" selected>Trung bình</option>
+              <option value="low">Thấp</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Ngày hạn</label>
+            <input type="date" id="todo-date" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Giờ (24h)</label>
+            <input type="time" id="todo-time" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Ghi chú ngắn</label>
+          <textarea id="todo-note" rows="2" placeholder="Ghi chú thêm nếu có..." class="w-full px-4 py-2.5 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base"></textarea>
+        </div>
+        <label class="flex items-center gap-3 cursor-pointer select-none p-2 rounded-xl bg-cream-soft/60">
+          <input type="checkbox" id="todo-pinned" class="custom-checkbox" />
+          <span class="text-sm font-medium text-wood-dark">Đánh dấu sao (hiện ở "Việc ưu tiên nhất")</span>
+        </label>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('todoModal')" class="flex-1 py-3 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark font-semibold transition">Hủy</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-wood-main hover:bg-wood-dark text-white font-semibold transition shadow-sm">Lưu việc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Công việc (Đầu việc chuyên môn) -->
+  <div id="workModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl max-h-[92vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="workModalTitle" class="text-lg font-bold text-wood-dark">Thêm đầu việc chuyên môn</h3>
+        <button onclick="closeModal('workModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="workForm" onsubmit="saveWork(event)" class="space-y-4">
+        <input type="hidden" id="work-id" />
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Tên đầu việc *</label>
+          <input type="text" id="work-title" required placeholder="VD: Đi buồng phòng hồi sức sơ sinh..." class="w-full px-4 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-base" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Phân loại</label>
+            <select id="work-category" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base">
+              <option value="Trực/Lâm sàng">Trực/Lâm sàng</option>
+              <option value="Hành chính">Hành chính</option>
+              <option value="Hội chẩn">Hội chẩn</option>
+              <option value="Học tập">Học tập</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Ngày hạn</label>
+            <input type="date" id="work-date" class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Ghi chú</label>
+          <textarea id="work-note" rows="2" placeholder="Chi tiết thực hiện..." class="w-full px-4 py-2.5 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base"></textarea>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('workModal')" class="flex-1 py-3 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark font-semibold transition">Hủy</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-wood-main hover:bg-wood-dark text-white font-semibold transition shadow-sm">Lưu đầu việc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Giao dịch Thu Chi -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl max-h-[92vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="txModalTitle" class="text-lg font-bold text-wood-dark">Ghi giao dịch mới</h3>
+        <button onclick="closeModal('txModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="txForm" onsubmit="saveTx(event)" class="space-y-4">
+        <input type="hidden" id="tx-id" />
+        <div class="grid grid-cols-2 gap-2 p-1.5 bg-cream-soft rounded-xl border border-cream-border">
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-type" value="expense" checked onchange="renderCategoryOptions()" class="peer hidden" />
+            <div class="py-2.5 text-center rounded-lg text-sm font-bold text-wood-light peer-checked:bg-terra-main peer-checked:text-white transition">Khoản Chi</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-type" value="income" onchange="renderCategoryOptions()" class="peer hidden" />
+            <div class="py-2.5 text-center rounded-lg text-sm font-bold text-wood-light peer-checked:bg-moss-main peer-checked:text-white transition">Khoản Thu</div>
+          </label>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Số tiền (VNĐ) *</label>
+          <input type="number" id="tx-amount" required min="1" step="any" placeholder="VD: 150000" class="w-full px-4 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-lg font-bold tabular-nums" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Danh mục</label>
+            <select id="tx-category" required class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-wood-dark mb-1">Ngày giao dịch</label>
+            <input type="date" id="tx-date" required class="w-full px-3.5 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Ghi chú</label>
+          <input type="text" id="tx-note" placeholder="VD: Ăn trưa ca trực, phụ cấp trực..." class="w-full px-4 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-sm sm:text-base" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('txModal')" class="flex-1 py-3 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark font-semibold transition">Hủy</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-wood-main hover:bg-wood-dark text-white font-semibold transition shadow-sm">Lưu giao dịch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quản lý Danh mục Thu Chi -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl max-h-[90vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-wood-dark">Quản lý danh mục Thu / Chi</h3>
+        <button onclick="closeModal('categoryModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="addCategory(event)" class="flex gap-2 mb-4">
+        <select id="new-cat-type" class="px-2.5 py-2.5 rounded-xl bg-cream-bg border border-cream-border text-sm font-semibold focus:outline-none">
+          <option value="expense">Chi</option>
+          <option value="income">Thu</option>
+        </select>
+        <input type="text" id="new-cat-name" required placeholder="Tên danh mục mới..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-bg border border-cream-border text-sm focus:border-wood-main focus:outline-none" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-wood-main hover:bg-wood-dark text-white text-sm font-semibold">Thêm</button>
+      </form>
+      <div id="category-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Ngân sách tháng -->
+  <div id="budgetModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-wood-dark">Thiết lập Ngân sách tháng</h3>
+        <button onclick="closeModal('budgetModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveBudget(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-wood-dark mb-1">Hạn mức chi tiêu tháng <span id="budget-modal-month">--/--</span> (VNĐ)</label>
+          <input type="number" id="budget-input" required min="0" step="any" placeholder="VD: 10000000" class="w-full px-4 py-3 rounded-xl bg-cream-bg border border-cream-border focus:border-wood-main focus:outline-none text-lg font-bold tabular-nums" />
+        </div>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="closeModal('budgetModal')" class="flex-1 py-3 rounded-xl bg-cream-soft text-wood-dark font-semibold">Hủy</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-wood-main text-white font-semibold">Lưu hạn mức</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Chi tiết ngày trên Lịch -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xl max-h-[85vh] overflow-y-auto animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="dayModalTitle" class="text-lg font-bold text-wood-dark">Ngày --/--/----</h3>
+          <p class="text-xs text-wood-light">Tổng hợp việc cần làm, chuyên môn & thu chi</p>
+        </div>
+        <button onclick="closeModal('dayModal')" class="p-2 rounded-xl hover:bg-cream-soft text-wood-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="dayModalContent" class="space-y-3 mb-4"></div>
+      <button id="dayModalAddBtn" class="w-full py-3 rounded-xl bg-wood-main hover:bg-wood-dark text-white font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="plus" class="w-4 h-4"></i> Thêm việc cho ngày này
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Xác nhận xóa -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-wood-deep/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-card w-full max-w-sm rounded-3xl p-6 border border-cream-border shadow-2xl text-center animate-fade">
+      <div class="w-12 h-12 rounded-2xl bg-terra-light text-terra-main flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-bold text-wood-dark">Xác nhận xóa?</h3>
+      <p id="confirm-msg" class="text-sm text-wood-light mt-1 mb-5">Mục này sẽ bị xóa vĩnh viễn và không thể khôi phục.</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('confirmModal')" class="flex-1 py-3 rounded-xl bg-cream-soft hover:bg-cream-border text-wood-dark font-semibold">Hủy</button>
+        <button id="confirm-delete-btn" class="flex-1 py-3 rounded-xl bg-terra-main hover:bg-terra-dark text-white font-semibold">Xóa ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- GLOBAL CONFIG ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'to-thu-pediatric-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let app, db, auth;
+    let currentUser = null;
+    let useLocalFallback = false;
+
+    // --- APP STATE ---
+    let state = {
+      todos: [],
+      works: [],
+      transactions: [],
+      categories: [],
+      budgets: {},
+    };
+
+    let uiState = {
+      activeMainTab: 'overview',
+      activeTodoTab: 'today',
+      workFilter: 'Tất cả',
+      txFilter: 'all',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      pendingDelete: null,
+    };
+
+    // --- DATE & FORMAT HELPERS ---
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function formatDDMMYYYY(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      if (!y || !m || !d) return isoDate;
+      return `${d}/${m}/${y}`;
+    }
+    function formatMonthLabel(monthKey) {
+      const [y, m] = monthKey.split('-');
+      return `${m}/${y}`;
+    }
+    function formatVND(num) {
+      return (Number(num) || 0).toLocaleString('vi-VN') + ' đ';
+    }
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Live Clock DD/MM/YYYY - HH:mm
+    function updateClock() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${d}/${m}/${y} - ${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // --- SAMPLE DATA FOR FIRST-TIME USE ---
+    function getSampleData() {
+      const today = getTodayISO();
+      const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+      const tmrISO = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;
+      const d3 = new Date(); d3.setDate(d3.getDate() + 3);
+      const d3ISO = `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, '0')}-${String(d3.getDate()).padStart(2, '0')}`;
+      const monthKey = getCurrentMonthKey();
+
+      return {
+        todos: [
+          { title: 'Khám lại bệnh nhi phòng 302 (viêm phổi)', section: 'today', priority: 'high', date: today, time: '09:30', note: 'Kiểm tra SpO2 và nghe phổi trước khi đổi kháng sinh', completed: false, pinned: true },
+          { title: 'Duyệt y lệnh dịch truyền ca sốt xuất huyết', section: 'today', priority: 'high', date: today, time: '11:00', note: 'Theo dõi sát Hct và tiểu cầu buổi trưa', completed: false, pinned: false },
+          { title: 'Uống đủ 2 lít nước trong ca trực', section: 'today', priority: 'low', date: today, time: '16:00', note: '', completed: true, pinned: false },
+          { title: 'Chuẩn bị bài trình bày giao ban chuyên môn', section: 'upcoming', priority: 'medium', date: tmrISO, time: '07:30', note: 'Chủ đề: Cập nhật xử trí sốt co giật ở trẻ nhỏ', completed: false, pinned: false },
+          { title: 'Lịch trực đêm khoa Nhi', section: 'upcoming', priority: 'high', date: d3ISO, time: '17:00', note: 'Mang theo sổ tay liều thuốc cấp cứu nhi', completed: false, pinned: false },
+          { title: 'Làm tờ rơi hướng dẫn theo dõi sốt tại nhà', section: 'idea', priority: 'low', date: '', time: '', note: 'Khổ A5 dễ hiểu, in phát cho phụ huynh khi xuất viện', completed: false, pinned: false },
+        ],
+        works: [
+          { title: 'Đi buồng & đánh giá bệnh nhi nặng', category: 'Trực/Lâm sàng', date: today, note: 'Tập trung 2 ca suy hô hấp và 1 ca tiêu chảy mất nước', completed: true },
+          { title: 'Hoàn thiện hồ sơ bệnh án xuất viện', category: 'Hành chính', date: today, note: 'Ký đủ chữ ký trưởng khoa và dặn dò lịch tái khám', completed: false },
+          { title: 'Hội chẩn liên khoa ca viêm màng não nghi ngờ', category: 'Hội chẩn', date: tmrISO, note: 'Chuẩn bị kết quả dịch não tủy và CT sọ não', completed: false },
+          { title: 'Đọc cập nhật phác đồ tay chân miệng Bộ Y tế', category: 'Học tập', date: d3ISO, note: 'Tổng hợp lại các dấu hiệu cảnh báo độ 2a/2b', completed: false },
+        ],
+        categories: [
+          { name: 'Lương bệnh viện', type: 'income' },
+          { name: 'Phụ cấp trực', type: 'income' },
+          { name: 'Thu nhập khác', type: 'income' },
+          { name: 'Ăn uống / Ca trực', type: 'expense' },
+          { name: 'Đi lại / Xăng xe', type: 'expense' },
+          { name: 'Sinh hoạt gia đình', type: 'expense' },
+          { name: 'Sách & Học tập', type: 'expense' },
+          { name: 'Mua sắm cá nhân', type: 'expense' },
+        ],
+        transactions: [
+          { type: 'income', amount: 12500000, category: 'Lương bệnh viện', date: `${monthKey}-05`, note: 'Lương cơ bản tháng' },
+          { type: 'income', amount: 2400000, category: 'Phụ cấp trực', date: `${monthKey}-10`, note: 'Phụ cấp 6 tua trực khoa Nhi' },
+          { type: 'expense', amount: 135000, category: 'Ăn uống / Ca trực', date: today, note: 'Cơm trưa và cà phê với đồng nghiệp' },
+          { type: 'expense', amount: 450000, category: 'Sách & Học tập', date: today, note: 'Sách phác đồ cấp cứu Nhi khoa' },
+          { type: 'expense', amount: 1950000, category: 'Sinh hoạt gia đình', date: `${monthKey}-08`, note: 'Điện nước & đi chợ tuần' },
+        ],
+        budget: 10000000
+      };
+    }
+
+    // --- FIRESTORE PATHS ---
+    function getCol(name) {
+      return collection(db, 'artifacts', appId, 'users', currentUser.uid, name);
+    }
+    function getDocRef(name, id) {
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, name, id);
+    }
+
+    // --- INIT APP ---
+    async function initApp() {
+      try {
+        if (!firebaseConfig) throw new Error('Thiếu cấu hình Firebase');
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Đăng nhập thất bại');
+
+        const badge = document.getElementById('current-user-badge');
+        if (badge) badge.textContent = `Mã đồng bộ: ${currentUser.uid}`;
+
+        document.getElementById('sync-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-moss-main"></span> Đã đồng bộ`;
+        await seedIfEmpty();
+        subscribeRealtimeData();
+      } catch (err) {
+        console.warn('Chạy chế độ tạm thời trong phiên:', err);
+        useLocalFallback = true;
+        document.getElementById('sync-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Lưu tạm trong phiên`;
+        const sample = getSampleData();
+        state.todos = sample.todos.map((t, i) => ({ id: 't' + i, ...t }));
+        state.works = sample.works.map((w, i) => ({ id: 'w' + i, ...w }));
+        state.categories = sample.categories.map((c, i) => ({ id: 'c' + i, ...c }));
+        state.transactions = sample.transactions.map((tx, i) => ({ id: 'tx' + i, ...tx }));
+        state.budgets[getCurrentMonthKey()] = sample.budget;
+        renderAll();
+        document.getElementById('loading-overlay').classList.add('hidden');
+      }
+    }
+
+    async function seedIfEmpty() {
+      const snap = await getDocs(getCol('meta'));
+      if (snap.docs.some(d => d.id === 'init')) return;
+
+      const sample = getSampleData();
+      const tasks = [];
+      sample.todos.forEach(item => tasks.push(addDoc(getCol('todos'), item)));
+      sample.works.forEach(item => tasks.push(addDoc(getCol('works'), item)));
+      sample.categories.forEach(item => tasks.push(addDoc(getCol('categories'), item)));
+      sample.transactions.forEach(item => tasks.push(addDoc(getCol('transactions'), item)));
+      tasks.push(setDoc(getDocRef('budgets', getCurrentMonthKey()), { amount: sample.budget }));
+      tasks.push(setDoc(getDocRef('meta', 'init'), { initialized: true, createdAt: Date.now() }));
+      await Promise.all(tasks);
+    }
+
+    function subscribeRealtimeData() {
+      let ready = 0;
+      const doneOne = () => {
+        if (++ready >= 5) document.getElementById('loading-overlay').classList.add('hidden');
+      };
+
+      onSnapshot(getCol('todos'), s => { state.todos = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); doneOne(); }, e => console.error(e));
+      onSnapshot(getCol('works'), s => { state.works = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); doneOne(); }, e => console.error(e));
+      onSnapshot(getCol('categories'), s => { state.categories = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); doneOne(); }, e => console.error(e));
+      onSnapshot(getCol('transactions'), s => { state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); doneOne(); }, e => console.error(e));
+      onSnapshot(getCol('budgets'), s => {
+        const b = {};
+        s.docs.forEach(d => { b[d.id] = Number(d.data().amount) || 0; });
+        state.budgets = b;
+        renderAll();
+        doneOne();
+      }, e => console.error(e));
+    }
+
+    // --- CRUD WRAPPERS ---
+    async function dbAdd(colName, data) {
+      if (useLocalFallback) {
+        state[colName].push({ id: colName + '_' + Date.now() + Math.random().toString(36).slice(2, 6), ...data });
+        renderAll();
+        return;
+      }
+      await addDoc(getCol(colName), data);
+    }
+    async function dbUpdate(colName, id, data) {
+      if (useLocalFallback) {
+        const idx = state[colName].findIndex(x => x.id === id);
+        if (idx !== -1) state[colName][idx] = { ...state[colName][idx], ...data };
+        renderAll();
+        return;
+      }
+      await updateDoc(getDocRef(colName, id), data);
+    }
+    async function dbDelete(colName, id) {
+      if (useLocalFallback) {
+        state[colName] = state[colName].filter(x => x.id !== id);
+        renderAll();
+        return;
+      }
+      await deleteDoc(getDocRef(colName, id));
+    }
+
+    // --- RENDER ALL ---
+    function renderAll() {
+      renderDashboard();
+      renderTodos();
+      renderWorks();
+      renderFinance();
+      renderCalendar();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // --- 1. RENDER DASHBOARD ---
+    function renderDashboard() {
+      const todayISO = getTodayISO();
+      const monthKey = getCurrentMonthKey();
+
+      const todayTodos = state.todos.filter(t => t.section === 'today' || t.date === todayISO);
+      const uniqueToday = Array.from(new Map(todayTodos.map(t => [t.id, t])).values());
+      const doneToday = uniqueToday.filter(t => t.completed).length;
+      const totalToday = uniqueToday.length;
+      const pct = totalToday > 0 ? Math.round((doneToday / totalToday) * 100) : 0;
+
+      document.getElementById('stat-today-done').textContent = doneToday;
+      document.getElementById('stat-today-total').textContent = `/ ${totalToday} việc`;
+      document.getElementById('stat-today-percent').textContent = `${pct}%`;
+      document.getElementById('stat-today-bar').style.width = `${pct}%`;
+
+      document.getElementById('stat-month-label').textContent = formatMonthLabel(monthKey);
+      const monthTx = state.transactions.filter(tx => (tx.date || '').startsWith(monthKey));
+      const income = monthTx.filter(tx => tx.type === 'income').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+      const expense = monthTx.filter(tx => tx.type === 'expense').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+      const balance = income - expense;
+      const budget = state.budgets[monthKey] || 0;
+      const budgetPct = budget > 0 ? Math.round((expense / budget) * 100) : 0;
+
+      document.getElementById('stat-income').textContent = formatVND(income);
+      document.getElementById('stat-expense').textContent = formatVND(expense);
+      document.getElementById('stat-balance').textContent = formatVND(balance);
+
+      const miniBar = document.getElementById('stat-budget-mini-bar');
+      miniBar.style.width = `${Math.min(budgetPct, 100)}%`;
+      miniBar.className = `h-full rounded-full transition-all duration-500 ${budgetPct > 100 ? 'bg-terra-main' : budgetPct >= 80 ? 'bg-amber-500' : 'bg-wood-main'}`;
+      document.getElementById('stat-budget-note').textContent = budget > 0
+        ? `Ngân sách: ${formatVND(budget)} (đã dùng ${budgetPct}%)`
+        : 'Ngân sách: chưa thiết lập';
+
+      const incomplete = state.todos.filter(t => !t.completed);
+      const prioOrder = { high: 1, medium: 2, low: 3 };
+      const topTask = incomplete.find(t => t.pinned)
+        || [...incomplete].sort((a, b) => (prioOrder[a.priority] || 9) - (prioOrder[b.priority] || 9))[0];
+
+      const titleEl = document.getElementById('priority-card-title');
+      const noteEl = document.getElementById('priority-card-note');
+      const badgeEl = document.getElementById('priority-card-badge');
+      const dueEl = document.getElementById('priority-card-due');
+      const btnEl = document.getElementById('priority-done-btn');
+
+      if (topTask) {
+        titleEl.textContent = topTask.title;
+        noteEl.textContent = topTask.note || '';
+        const pLabel = topTask.priority === 'high' ? 'Ưu tiên cao' : topTask.priority === 'medium' ? 'Trung bình' : 'Thấp';
+        badgeEl.textContent = topTask.pinned ? 'Đã ghim' : pLabel;
+        dueEl.innerHTML = topTask.date
+          ? `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDDMMYYYY(topTask.date)} ${topTask.time || ''}`
+          : '';
+        btnEl.classList.remove('hidden');
+        btnEl.dataset.id = topTask.id;
+      } else {
+        titleEl.textContent = 'Tuyệt vời! Bạn đã hoàn thành hết việc cần làm.';
+        noteEl.textContent = 'Nghỉ ngơi một chút hoặc thêm việc cho ca trực tiếp theo.';
+        badgeEl.textContent = '';
+        dueEl.textContent = '';
+        btnEl.classList.add('hidden');
+      }
+    }
+
+    // --- 2. RENDER TODOS ---
+    function renderTodos() {
+      const prioOrder = { high: 1, medium: 2, low: 3 };
+      ['today', 'upcoming', 'idea'].forEach(sec => {
+        const items = state.todos
+          .filter(t => t.section === sec)
+          .sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return (prioOrder[a.priority] || 9) - (prioOrder[b.priority] || 9);
+          });
+
+        document.getElementById(`count-col-${sec}`).textContent = items.length;
+        document.getElementById(`count-tab-${sec}`).textContent = items.length;
+
+        const container = document.getElementById(`list-${sec}`);
+        if (!items.length) {
+          container.innerHTML = `<div class="text-center py-6 text-sm text-wood-light">Chưa có việc nào</div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(t => {
+          const prioStyle = t.priority === 'high'
+            ? 'bg-terra-light text-terra-dark'
+            : t.priority === 'medium'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-moss-light text-moss-dark';
+          const prioText = t.priority === 'high' ? 'Cao' : t.priority === 'medium' ? 'TB' : 'Thấp';
+
+          return `
+            <div class="bg-cream-card rounded-2xl p-3.5 border ${t.completed ? 'border-cream-border/70 opacity-65' : 'border-cream-border'} shadow-sm transition hover:border-wood-light">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" class="custom-checkbox mt-0.5" ${t.completed ? 'checked' : ''} onchange="toggleTodo('${t.id}', this.checked)" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-[15px] font-semibold leading-snug ${t.completed ? 'line-through text-wood-light' : 'text-wood-dark'}">
+                    ${t.pinned ? '<i data-lucide="star" class="inline w-4 h-4 text-amber-500 fill-amber-400 mr-1 -mt-0.5"></i>' : ''}
+                    ${escapeHTML(t.title)}
+                  </p>
+                  ${t.note ? `<p class="text-xs sm:text-sm text-wood-light mt-1">${escapeHTML(t.note)}</p>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${prioStyle}">${prioText}</span>
+                      ${t.date ? `<span class="text-xs text-wood-light flex items-center gap-1 tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${formatDDMMYYYY(t.date)}${t.time ? ' ' + t.time : ''}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openEditTodo('${t.id}')" class="p-2 rounded-lg text-wood-light hover:text-wood-dark hover:bg-cream-soft transition" title="Sửa">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="askDelete('todos', '${t.id}', '${escapeHTML(t.title).replace(/'/g, '')}')" class="p-2 rounded-lg text-wood-light hover:text-terra-main hover:bg-terra-light transition" title="Xóa">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    // --- 3. RENDER WORKS ---
+    function renderWorks() {
+      const container = document.getElementById('work-list');
+      let items = [...state.works];
+      if (uiState.workFilter !== 'Tất cả') items = items.filter(w => w.category === uiState.workFilter);
+      items.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return (a.date || '9999').localeCompare(b.date || '9999');
+      });
+
+      if (!items.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-wood-light bg-cream-bg rounded-2xl border border-dashed border-cream-border">Chưa có đầu việc nào trong mục này</div>`;
+        return;
+      }
+
+      const catColor = {
+        'Trực/Lâm sàng': 'bg-terra-light text-terra-dark',
+        'Hành chính': 'bg-cream-soft text-wood-dark',
+        'Hội chẩn': 'bg-amber-100 text-amber-800',
+        'Học tập': 'bg-moss-light text-moss-dark',
+      };
+
+      container.innerHTML = items.map(w => `
+        <div class="bg-cream-bg rounded-2xl p-4 border ${w.completed ? 'border-cream-border/60 opacity-65' : 'border-cream-border'} flex items-start gap-3 transition hover:border-wood-light">
+          <input type="checkbox" class="custom-checkbox mt-0.5" ${w.completed ? 'checked' : ''} onchange="toggleWork('${w.id}', this.checked)" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-[15px] font-semibold ${w.completed ? 'line-through text-wood-light' : 'text-wood-dark'}">${escapeHTML(w.title)}</p>
+              <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${w.completed ? 'bg-moss-light text-moss-dark' : 'bg-cream-soft text-wood-main'}">${w.completed ? 'Xong' : 'Đang làm'}</span>
+            </div>
+            ${w.note ? `<p class="text-xs sm:text-sm text-wood-light mt-1">${escapeHTML(w.note)}</p>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${catColor[w.category] || 'bg-cream-soft text-wood-dark'}">${escapeHTML(w.category)}</span>
+                ${w.date ? `<span class="text-xs text-wood-light tabular-nums flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${formatDDMMYYYY(w.date)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openEditWork('${w.id}')" class="p-2 rounded-lg text-wood-light hover:text-wood-dark hover:bg-cream-soft transition" title="Sửa">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="askDelete('works', '${w.id}', '${escapeHTML(w.title).replace(/'/g, '')}')" class="p-2 rounded-lg text-wood-light hover:text-terra-main hover:bg-terra-light transition" title="Xóa">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- 4. RENDER FINANCE ---
+    function renderFinance() {
+      const monthKey = getCurrentMonthKey();
+      document.getElementById('fin-month-label').textContent = formatMonthLabel(monthKey);
+
+      const monthTx = state.transactions
+        .filter(tx => (tx.date || '').startsWith(monthKey))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const spent = monthTx.filter(tx => tx.type === 'expense').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+      const budget = state.budgets[monthKey] || 0;
+      const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+
+      document.getElementById('fin-spent-text').textContent = formatVND(spent);
+      document.getElementById('fin-budget-text').textContent = budget > 0 ? formatVND(budget) : 'Chưa đặt';
+      document.getElementById('fin-budget-percent').textContent = `${pct}%`;
+
+      const bar = document.getElementById('fin-budget-bar');
+      bar.style.width = `${Math.min(pct, 100)}%`;
+      const warn = document.getElementById('fin-budget-warning');
+      if (budget === 0) {
+        bar.className = 'h-full bg-wood-light rounded-full transition-all duration-500';
+        warn.textContent = 'Nhấn nút "Ngân sách" để đặt hạn mức chi tiêu tháng này.';
+        warn.className = 'text-xs sm:text-sm mt-2 font-medium text-wood-light';
+      } else if (pct > 100) {
+        bar.className = 'h-full bg-terra-main rounded-full transition-all duration-500';
+        warn.textContent = `Cảnh báo: Bạn đã vượt ngân sách ${formatVND(spent - budget)}.`;
+        warn.className = 'text-xs sm:text-sm mt-2 font-bold text-terra-dark';
+      } else if (pct >= 80) {
+        bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+        warn.textContent = `Sắp chạm hạn mức! Còn lại ${formatVND(budget - spent)} cho đến cuối tháng.`;
+        warn.className = 'text-xs sm:text-sm mt-2 font-semibold text-amber-800';
+      } else {
+        bar.className = 'h-full bg-moss-main rounded-full transition-all duration-500';
+        warn.textContent = `Chi tiêu trong tầm kiểm soát. Còn lại ${formatVND(budget - spent)}.`;
+        warn.className = 'text-xs sm:text-sm mt-2 font-medium text-moss-dark';
+      }
+
+      const filtered = uiState.txFilter === 'all' ? monthTx : monthTx.filter(tx => tx.type === uiState.txFilter);
+      document.getElementById('tx-count-label').textContent = `${filtered.length} giao dịch`;
+
+      const listEl = document.getElementById('tx-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-sm text-wood-light">Chưa có giao dịch nào trong tháng</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(tx => {
+          const isInc = tx.type === 'income';
+          return `
+            <div class="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-cream-bg transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center ${isInc ? 'bg-moss-light text-moss-main' : 'bg-terra-light text-terra-main'}">
+                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm sm:text-base font-semibold text-wood-dark truncate">${escapeHTML(tx.category)}</p>
+                  <p class="text-xs text-wood-light truncate">${formatDDMMYYYY(tx.date)}${tx.note ? ' • ' + escapeHTML(tx.note) : ''}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm sm:text-base font-bold tabular-nums ${isInc ? 'text-moss-main' : 'text-terra-main'}">
+                  ${isInc ? '+' : '-'}${formatVND(tx.amount)}
+                </span>
+                <div class="flex items-center">
+                  <button onclick="openEditTx('${tx.id}')" class="p-2 rounded-lg text-wood-light hover:text-wood-dark hover:bg-cream-soft transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button onclick="askDelete('transactions', '${tx.id}', 'giao dịch này')" class="p-2 rounded-lg text-wood-light hover:text-terra-main hover:bg-terra-light transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      renderCategoryListModal();
+    }
+
+    function renderCategoryListModal() {
+      const container = document.getElementById('category-list');
+      if (!container) return;
+      if (!state.categories.length) {
+        container.innerHTML = `<p class="text-sm text-wood-light text-center py-3">Chưa có danh mục nào</p>`;
+        return;
+      }
+      container.innerHTML = state.categories.map(c => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-cream-bg border border-cream-border">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.type === 'income' ? 'bg-moss-light text-moss-dark' : 'bg-terra-light text-terra-dark'}">${c.type === 'income' ? 'Thu' : 'Chi'}</span>
+            <span class="text-sm font-medium text-wood-dark">${escapeHTML(c.name)}</span>
+          </div>
+          <button onclick="askDelete('categories', '${c.id}', '${escapeHTML(c.name).replace(/'/g, '')}')" class="p-1.5 text-wood-light hover:text-terra-main"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+    }
+
+    window.renderCategoryOptions = function(selectedName = '') {
+      const typeRadio = document.querySelector('input[name="tx-type"]:checked');
+      const type = typeRadio ? typeRadio.value : 'expense';
+      const select = document.getElementById('tx-category');
+      const cats = state.categories.filter(c => c.type === type);
+      select.innerHTML = cats.length
+        ? cats.map(c => `<option value="${escapeHTML(c.name)}" ${c.name === selectedName ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')
+        : `<option value="Khác">Khác</option>`;
+    };
+
+    // --- 5. RENDER CALENDAR ---
+    function renderCalendar() {
+      const y = uiState.calYear;
+      const m = uiState.calMonth;
+      document.getElementById('cal-month-title').textContent = `Tháng ${String(m + 1).padStart(2, '0')}/${y}`;
+
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const totalDays = lastDay.getDate();
+      const todayISO = getTodayISO();
+
+      const grid = document.getElementById('cal-grid');
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="h-14 sm:h-16 rounded-xl bg-cream-soft/40"></div>`;
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = iso === todayISO;
+        const hasTodo = state.todos.some(t => t.date === iso);
+        const hasWork = state.works.some(w => w.date === iso);
+        const hasTx = state.transactions.some(tx => tx.date === iso);
+
+        html += `
+          <button onclick="openDayDetail('${iso}')" class="h-14 sm:h-16 rounded-xl border ${isToday ? 'bg-wood-main text-white border-wood-dark shadow-sm' : 'bg-cream-bg hover:bg-cream-soft text-wood-dark border-cream-border'} flex flex-col items-center justify-center gap-1 transition active:scale-95">
+            <span class="text-sm sm:text-base font-bold tabular-nums">${d}</span>
+            <div class="flex items-center gap-1 h-2">
+              ${hasTodo ? `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${isToday ? 'bg-amber-300' : 'bg-wood-main'}"></span>` : ''}
+              ${hasWork ? `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${isToday ? 'bg-moss-light' : 'bg-moss-main'}"></span>` : ''}
+              ${hasTx ? `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${isToday ? 'bg-rose-200' : 'bg-terra-main'}"></span>` : ''}
+            </div>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // --- GLOBAL HANDLERS ---
+    window.switchMainTab = function(tab) {
+      uiState.activeMainTab = tab;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.maintab === tab;
+        btn.className = `main-tab-btn py-2.5 px-3 rounded-xl text-sm transition flex items-center justify-center gap-2 ${
+          active
+            ? 'font-semibold bg-white text-wood-dark shadow-sm'
+            : 'font-medium text-wood-light hover:text-wood-dark'
+        }`;
+      });
+      document.querySelectorAll('.main-tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    window.switchTodoTab = function(tab) {
+      uiState.activeTodoTab = tab;
+      document.querySelectorAll('.todo-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `todo-tab-btn flex-1 py-2.5 rounded-xl text-sm transition ${active ? 'font-semibold bg-white text-wood-dark shadow-sm' : 'font-medium text-wood-light'}`;
+      });
+      ['today', 'upcoming', 'idea'].forEach(col => {
+        const el = document.getElementById(`col-${col}`);
+        el.classList.toggle('hidden', col !== tab);
+        el.classList.toggle('flex', col === tab);
+      });
+    };
+
+    window.setWorkFilter = function(filter) {
+      uiState.workFilter = filter;
+      document.querySelectorAll('.work-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = `work-filter-btn px-4 py-2 rounded-full text-sm transition ${active ? 'font-semibold bg-wood-main text-white' : 'font-medium bg-cream-soft text-wood-dark hover:bg-cream-border'}`;
+      });
+      renderWorks();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    window.setTxFilter = function(filter) {
+      uiState.txFilter = filter;
+      document.querySelectorAll('.tx-filter-btn').forEach(btn => {
+        const active = btn.dataset.txfilter === filter;
+        btn.className = `tx-filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm transition ${active ? 'font-semibold bg-white text-wood-dark shadow-sm' : 'font-medium text-wood-light'}`;
+      });
+      renderFinance();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    window.changeCalMonth = function(delta) {
+      uiState.calMonth += delta;
+      if (uiState.calMonth < 0) { uiState.calMonth = 11; uiState.calYear--; }
+      if (uiState.calMonth > 11) { uiState.calMonth = 0; uiState.calYear++; }
+      renderCalendar();
+    };
+
+    window.openModal = function(id, defaultDate = null, defaultSection = 'today') {
+      document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'todoModal') {
+        document.getElementById('todoModalTitle').textContent = 'Thêm việc cần làm';
+        document.getElementById('todoForm').reset();
+        document.getElementById('todo-id').value = '';
+        document.getElementById('todo-section').value = defaultSection;
+        document.getElementById('todo-date').value = defaultDate || (defaultSection === 'today' ? getTodayISO() : '');
+      }
+      if (id === 'workModal') {
+        document.getElementById('workModalTitle').textContent = 'Thêm đầu việc chuyên môn';
+        document.getElementById('workForm').reset();
+        document.getElementById('work-id').value = '';
+        document.getElementById('work-date').value = getTodayISO();
+      }
+      if (id === 'txModal') {
+        document.getElementById('txModalTitle').textContent = 'Ghi giao dịch mới';
+        document.getElementById('txForm').reset();
+        document.getElementById('tx-id').value = '';
+        document.getElementById('tx-date').value = getTodayISO();
+        renderCategoryOptions();
+      }
+      if (id === 'budgetModal') {
+        const mk = getCurrentMonthKey();
+        document.getElementById('budget-modal-month').textContent = formatMonthLabel(mk);
+        document.getElementById('budget-input').value = state.budgets[mk] || '';
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    window.closeModal = id => document.getElementById(id)?.classList.add('hidden');
+
+    // --- TODO CRUD ---
+    window.openEditTodo = function(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (!t) return;
+      openModal('todoModal');
+      document.getElementById('todoModalTitle').textContent = 'Sửa việc cần làm';
+      document.getElementById('todo-id').value = t.id;
+      document.getElementById('todo-title').value = t.title || '';
+      document.getElementById('todo-section').value = t.section || 'today';
+      document.getElementById('todo-priority').value = t.priority || 'medium';
+      document.getElementById('todo-date').value = t.date || '';
+      document.getElementById('todo-time').value = t.time || '';
+      document.getElementById('todo-note').value = t.note || '';
+      document.getElementById('todo-pinned').checked = !!t.pinned;
+    };
+
+    window.saveTodo = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('todo-id').value;
+      const pinned = document.getElementById('todo-pinned').checked;
+      const data = {
+        title: document.getElementById('todo-title').value.trim(),
+        section: document.getElementById('todo-section').value,
+        priority: document.getElementById('todo-priority').value,
+        date: document.getElementById('todo-date').value,
+        time: document.getElementById('todo-time').value,
+        note: document.getElementById('todo-note').value.trim(),
+        pinned,
+      };
+      if (!data.title) return;
+      if (pinned) {
+        for (const o of state.todos.filter(t => t.pinned && t.id !== id)) {
+          await dbUpdate('todos', o.id, { pinned: false });
+        }
+      }
+      if (id) {
+        await dbUpdate('todos', id, data);
+        showToast('Đã cập nhật việc cần làm');
+      } else {
+        await dbAdd('todos', { ...data, completed: false });
+        showToast('Đã thêm việc cần làm');
+      }
+      closeModal('todoModal');
+    };
+
+    window.toggleTodo = (id, checked) => dbUpdate('todos', id, { completed: checked });
+    window.completePriorityTask = async () => {
+      const id = document.getElementById('priority-done-btn').dataset.id;
+      if (!id) return;
+      await dbUpdate('todos', id, { completed: true });
+      showToast('Đã hoàn thành việc ưu tiên!');
+    };
+
+    // --- WORK CRUD ---
+    window.openEditWork = function(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      openModal('workModal');
+      document.getElementById('workModalTitle').textContent = 'Sửa đầu việc';
+      document.getElementById('work-id').value = w.id;
+      document.getElementById('work-title').value = w.title || '';
+      document.getElementById('work-category').value = w.category || 'Trực/Lâm sàng';
+      document.getElementById('work-date').value = w.date || '';
+      document.getElementById('work-note').value = w.note || '';
+    };
+
+    window.saveWork = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('work-id').value;
+      const data = {
+        title: document.getElementById('work-title').value.trim(),
+        category: document.getElementById('work-category').value,
+        date: document.getElementById('work-date').value,
+        note: document.getElementById('work-note').value.trim(),
+      };
+      if (!data.title) return;
+      if (id) {
+        await dbUpdate('works', id, data);
+        showToast('Đã cập nhật đầu việc');
+      } else {
+        await dbAdd('works', { ...data, completed: false });
+        showToast('Đã thêm đầu việc mới');
+      }
+      closeModal('workModal');
+    };
+
+    window.toggleWork = (id, checked) => dbUpdate('works', id, { completed: checked });
+
+    // --- FINANCE CRUD ---
+    window.openEditTx = function(id) {
+      const tx = state.transactions.find(x => x.id === id);
+      if (!tx) return;
+      openModal('txModal');
+      document.getElementById('txModalTitle').textContent = 'Sửa giao dịch';
+      document.getElementById('tx-id').value = tx.id;
+      const radio = document.querySelector(`input[name="tx-type"][value="${tx.type}"]`);
+      if (radio) radio.checked = true;
+      renderCategoryOptions(tx.category);
+      document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-date').value = tx.date || getTodayISO();
+      document.getElementById('tx-note').value = tx.note || '';
+    };
+
+    window.saveTx = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('tx-id').value;
+      const data = {
+        type: document.querySelector('input[name="tx-type"]:checked').value,
+        amount: Number(document.getElementById('tx-amount').value),
+        category: document.getElementById('tx-category').value,
+        date: document.getElementById('tx-date').value,
+        note: document.getElementById('tx-note').value.trim(),
+      };
+      if (id) {
+        await dbUpdate('transactions', id, data);
+        showToast('Đã cập nhật giao dịch');
+      } else {
+        await dbAdd('transactions', data);
+        showToast('Đã ghi nhận giao dịch');
+      }
+      closeModal('txModal');
+    };
+
+    window.addCategory = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-cat-name').value.trim();
+      const type = document.getElementById('new-cat-type').value;
+      if (!name) return;
+      await dbAdd('categories', { name, type });
+      document.getElementById('new-cat-name').value = '';
+      showToast('Đã thêm danh mục mới');
+    };
+
+    window.saveBudget = async function(e) {
+      e.preventDefault();
+      const mk = getCurrentMonthKey();
+      const amount = Number(document.getElementById('budget-input').value) || 0;
+      if (useLocalFallback) {
+        state.budgets[mk] = amount;
+        renderAll();
+      } else {
+        await setDoc(getDocRef('budgets', mk), { amount });
+      }
+      showToast('Đã lưu ngân sách tháng');
+      closeModal('budgetModal');
+    };
+
+    // --- CALENDAR DAY DETAIL ---
+    window.openDayDetail = function(iso) {
+      document.getElementById('dayModalTitle').textContent = `Ngày ${formatDDMMYYYY(iso)}`;
+      const todos = state.todos.filter(t => t.date === iso);
+      const works = state.works.filter(w => w.date === iso);
+      const txs = state.transactions.filter(tx => tx.date === iso);
+
+      const content = document.getElementById('dayModalContent');
+      if (!todos.length && !works.length && !txs.length) {
+        content.innerHTML = `<p class="text-sm text-wood-light text-center py-6 bg-cream-bg rounded-2xl border border-cream-border">Chưa có hoạt động nào trong ngày này.</p>`;
+      } else {
+        let html = '';
+        if (todos.length) {
+          html += `<p class="text-xs font-bold text-wood-main uppercase tracking-wide">Việc cần làm</p>`;
+          html += todos.map(t => `
+            <div class="p-3 rounded-xl bg-cream-bg border border-cream-border flex items-center gap-3">
+              <input type="checkbox" class="custom-checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo('${t.id}', this.checked); openDayDetail('${iso}')" />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold ${t.completed ? 'line-through text-wood-light' : 'text-wood-dark'}">${escapeHTML(t.title)}</p>
+                ${t.time ? `<p class="text-xs text-wood-light">${t.time}</p>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+        if (works.length) {
+          html += `<p class="text-xs font-bold text-moss-main uppercase tracking-wide mt-3">Đầu việc chuyên môn</p>`;
+          html += works.map(w => `
+            <div class="p-3 rounded-xl bg-moss-light/60 border border-moss-light flex items-center gap-3">
+              <input type="checkbox" class="custom-checkbox" ${w.completed ? 'checked' : ''} onchange="toggleWork('${w.id}', this.checked); openDayDetail('${iso}')" />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold ${w.completed ? 'line-through text-wood-light' : 'text-wood-dark'}">${escapeHTML(w.title)}</p>
+                <p class="text-xs text-wood-light">${escapeHTML(w.category)}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+        if (txs.length) {
+          html += `<p class="text-xs font-bold text-terra-main uppercase tracking-wide mt-3">Thu / Chi</p>`;
+          html += txs.map(tx => `
+            <div class="p-3 rounded-xl bg-cream-bg border border-cream-border flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-wood-dark truncate">${escapeHTML(tx.category)}</p>
+                ${tx.note ? `<p class="text-xs text-wood-light truncate">${escapeHTML(tx.note)}</p>` : ''}
+              </div>
+              <span class="text-sm font-bold shrink-0 ${tx.type === 'income' ? 'text-moss-main' : 'text-terra-main'}">${tx.type === 'income' ? '+' : '-'}${formatVND(tx.amount)}</span>
+            </div>
+          `).join('');
+        }
+        content.innerHTML = html;
+      }
+
+      document.getElementById('dayModalAddBtn').onclick = () => {
+        closeModal('dayModal');
+        openModal('todoModal', iso, iso === getTodayISO() ? 'today' : 'upcoming');
+      };
+      document.getElementById('dayModal').classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    // --- DELETE CONFIRM ---
+    window.askDelete = function(colName, id, label) {
+      uiState.pendingDelete = { colName, id };
+      document.getElementById('confirm-msg').textContent = `Bạn có chắc muốn xóa "${label}" không?`;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    document.getElementById('confirm-delete-btn').onclick = async () => {
+      if (!uiState.pendingDelete) return;
+      const { colName, id } = uiState.pendingDelete;
+      await dbDelete(colName, id);
+      uiState.pendingDelete = null;
+      closeModal('confirmModal');
+      showToast('Đã xóa thành công');
+    };
+
+    initApp();
+  </script>
+</body>
+</html>
